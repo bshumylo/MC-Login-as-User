@@ -1,5 +1,7 @@
 # Login as User
 
+![The Login as User action and the Return to My Account banner in EspoCRM](docs/login-as-user-cover.png)
+
 **Lets an EspoCRM administrator log in as another user, for example to check what that user sees and to debug access rights.**
 
 English · [Українська](README.uk.md)
