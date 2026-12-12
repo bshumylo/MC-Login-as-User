@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- The core setting `authAnotherUserDisabled` now also turns off *Login as User*: the start endpoint refuses, and an existing ticket is ignored.
+- An OAuth token of an administrator without the admin scope (EspoCRM 10.1+) cannot start acting as another user.
+- A ticket cookie sent by a non-administrator is ignored before it is decoded, so it cannot fill the log.
+
 ## 1.0.2
 
 ### Security

@@ -113,21 +113,56 @@ class LoginAsUserTest extends TestCase
         ]);
     }
 
-    private function process(User $admin, User $target, ?string $token = self::TOKEN): void
+    /**
+     * @param array<string, mixed> $values
+     */
+    private function config(array $values = []): Config
     {
+        return new class ($values) extends Config {
+            /**
+             * @param array<string, mixed> $values
+             */
+            public function __construct(private array $values)
+            {}
+
+            public function get(string $name, $default = null): mixed
+            {
+                return $this->values[$name] ?? $default;
+            }
+        };
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function process(
+        User $admin,
+        User $target,
+        ?string $token = self::TOKEN,
+        array $config = [],
+        ?Log $log = null,
+        ?string $cookie = null,
+    ): void {
         $codec = $this->codec();
 
         $ticket = new Ticket('a1', $target->getId(), TicketCodec::hashToken(self::TOKEN), time() + 600);
 
         $request = $this->createStub(Request::class);
         $request->method('getCookieParam')->willReturnCallback(
-            fn (string $name) => $name === TicketCookie::NAME ? $codec->encode($ticket) : null
+            fn (string $name) => $name === TicketCookie::NAME ? ($cookie ?? $codec->encode($ticket)) : null
         );
 
         $entityManager = $this->createStub(EntityManager::class);
         $entityManager->method('getEntityById')->willReturn($target);
 
-        $hook = new LoginAsUser($admin, $entityManager, $codec, new TargetPolicy(), $this->createStub(Log::class));
+        $hook = new LoginAsUser(
+            $admin,
+            $entityManager,
+            $codec,
+            new TargetPolicy(),
+            $log ?? $this->createStub(Log::class),
+            $this->config($config),
+        );
 
         $hook->process(Result::success($admin), AuthenticationData::create()->withPassword($token), $request);
     }
@@ -180,5 +215,35 @@ class LoginAsUserTest extends TestCase
 
         $this->assertSame('a1', $admin->getId());
         $this->assertNull($admin->get(LoginAsUser::ACTOR_ATTRIBUTE));
+    }
+    public function testNoSwapWhenAnotherUserLoginIsDisabled(): void
+    {
+        $admin = $this->admin();
+        $target = $this->user(['id' => 'u1', 'type' => User::TYPE_REGULAR, 'isActive' => true]);
+
+        $this->process($admin, $target, self::TOKEN, ['authAnotherUserDisabled' => true]);
+
+        $this->assertSame('a1', $admin->getId());
+        $this->assertNull($admin->get(LoginAsUser::ACTOR_ATTRIBUTE));
+    }
+
+    public function testForgedCookieOfARegularUserIsIgnoredWithoutLogging(): void
+    {
+        $regular = $this->user([
+            'id' => 'r1',
+            'type' => User::TYPE_REGULAR,
+            'isActive' => true,
+            'token' => self::TOKEN,
+        ]);
+        $target = $this->user(['id' => 'u1', 'type' => User::TYPE_REGULAR, 'isActive' => true]);
+
+        $log = $this->createMock(Log::class);
+        $log->expects($this->never())->method('warning');
+        $log->expects($this->never())->method('error');
+
+        $this->process($regular, $target, self::TOKEN, [], $log, 'forged.cookie-value');
+
+        $this->assertSame('r1', $regular->getId());
+        $this->assertNull($regular->get(LoginAsUser::ACTOR_ATTRIBUTE));
     }
 }

@@ -53,7 +53,7 @@ class PostStartTest extends TestCase
         return $user;
     }
 
-    private function start(User $actor, Log $log): PostStart
+    private function start(User $actor, Log $log, ?Config $config = null): PostStart
     {
         $target = $this->createStub(User::class);
         $target->method('getId')->willReturn('u1');
@@ -73,7 +73,7 @@ class PostStartTest extends TestCase
         return new PostStart(
             $actor,
             $entityManager,
-            $this->createStub(Config::class),
+            $config ?? $this->createStub(Config::class),
             $codec,
             $cookie,
             $policy,
@@ -159,5 +159,28 @@ class PostStartTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('ticket-cookie', $response->getHeader('Set-Cookie'));
+    }
+    public function testRefusedWhenAnotherUserLoginIsDisabled(): void
+    {
+        $actor = $this->actor(true, false, ['token' => self::SESSION_TOKEN]);
+
+        $config = $this->createStub(Config::class);
+        $config->method('get')->willReturnCallback(fn (string $name) => $name === 'authAnotherUserDisabled');
+
+        $this->expectException(Forbidden::class);
+        $this->expectExceptionMessage('Logging in as another user is disabled.');
+
+        $this->start($actor, $this->createStub(Log::class), $config)
+            ->process($this->request($this->header(self::SESSION_TOKEN)));
+    }
+
+    public function testRefusedForATokenWithoutTheAdminScope(): void
+    {
+        $actor = $this->actor(true, false, ['token' => self::SESSION_TOKEN, 'scopes' => ['Account']]);
+
+        $this->expectException(Forbidden::class);
+        $this->expectExceptionMessage('Only administrators can log in as other users.');
+
+        $this->start($actor, $this->createStub(Log::class))->process($this->request($this->header(self::SESSION_TOKEN)));
     }
 }
