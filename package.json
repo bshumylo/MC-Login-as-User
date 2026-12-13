@@ -1,6 +1,6 @@
 {
   "name": "mc-login-as-user",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Adds the \"Login as User\" feature for administrators, making it, for example, easier to debug ACL.",
   "scripts": {
     "sa": "vendor/bin/phpstan",
@@ -18,11 +18,11 @@
   "author": "bshumylo",
   "license": "AGPL-3.0-or-later",
   "dependencies": {
-    "espo-extension-tools": "github:espocrm/extension-tools#0.4.5",
+    "espo-extension-tools": "github:espocrm/extension-tools#0.5.0",
     "fs-extra": "^9.0.0"
   },
   "engines": {
     "npm": ">=8",
-    "node": ">=18"
+    "node": "^22.18.0 || >=24.11.0"
   }
 }
