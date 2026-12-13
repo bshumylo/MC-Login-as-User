@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.0.3
 
 ### Security
 - The core setting `authAnotherUserDisabled` now also turns off *Login as User*: the start endpoint refuses, an existing ticket is ignored, and the *Login as User* button is hidden. If the setting is turned on while an administrator acts as another user, the next requests are served as the administrator; the *Acting as …* banner goes away after the page is reloaded. The ticket cookie is kept until it expires or the administrator stops; if the setting is turned off again before that, acting as the user resumes.
 - Only administrators can learn whether the setting is on: the start endpoint checks the administrator first.
 - Hardening: an administrator session limited by access scopes without the admin scope (EspoCRM 10.1+) cannot start acting as another user or use a ticket. EspoCRM already refuses such sessions here (API logins are not allowed on the start and stop endpoints, and the ticket check runs only for auth-token logins); this is a second line of defence.
 - A ticket cookie sent by a non-administrator is ignored before it is decoded, so it cannot fill the log.
+
+### Build
+- The release workflow gives its write token only to the steps that publish the release, not to the build.
+- The release ZIP is now named `mc-login-as-user-<version>.zip` (it was `login-as-user-<version>.zip`). Installing it over the old version works as before.
 
 ## 1.0.2
 
