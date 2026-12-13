@@ -6,7 +6,7 @@
 
 English · [Українська](README.uk.md)
 
-Version **1.0.2** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
+Version **1.0.3** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 
 ## What it does
 
@@ -25,7 +25,7 @@ Version **1.0.2** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 
 ## Installation
 
-1. Download `mc-login-as-user-1.0.2.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
+1. Download `mc-login-as-user-1.0.3.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
 2. In EspoCRM open **Administration → Extensions → Upload**, choose the ZIP, then click **Install**. The installer rebuilds the system itself. Run **Administration → Rebuild** only if something looks wrong.
 3. No setup is needed. Open **Administration → Users**, choose an active regular user and use **Login as User** in the actions menu (top right of the record). Only administrators see this item.
 
@@ -35,6 +35,7 @@ Version **1.0.2** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 2. Install the new ZIP over the old one (**Administration → Extensions → Upload → Install**).
 3. Version notes:
    - From versions before 1.0: the old `login-as-user-id` cookie is removed automatically and is no longer used.
+   - **1.0.3**: the EspoCRM setting `authAnotherUserDisabled` now also turns off Login as User. See Security.
    - **1.0.2**: only active regular users can be chosen now. See Security.
    - Releases 1.0.1 and older use tags without the `v` prefix.
 
