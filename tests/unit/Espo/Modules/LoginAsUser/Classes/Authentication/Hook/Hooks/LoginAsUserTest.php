@@ -16,6 +16,7 @@ use Espo\Modules\LoginAsUser\Classes\Impersonation\Ticket;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TicketCodec;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TicketCookie;
 use Espo\ORM\EntityManager;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -262,6 +263,7 @@ class LoginAsUserTest extends TestCase
         $this->assertSame('a1', $admin->getId());
     }
 
+    #[RequiresMethod(User::class, 'isEffectiveAdmin')]
     public function testNoSwapForAnAdministratorLimitedByScopesWithoutTheAdminScope(): void
     {
         $admin = $this->admin();

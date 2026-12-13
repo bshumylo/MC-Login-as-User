@@ -16,6 +16,7 @@ use Espo\Modules\LoginAsUser\Classes\Impersonation\TargetPolicy;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TicketCodec;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TicketCookie;
 use Espo\ORM\EntityManager;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +47,12 @@ class PostStartTest extends TestCase
     {
         $user = $this->createStub(User::class);
         $user->method('isAdmin')->willReturn($isAdmin);
-        $user->method('isEffectiveAdmin')->willReturn($isEffectiveAdmin ?? $isAdmin);
+
+        // EspoCRM 10.1+; on 10.0 the policy falls back to isAdmin().
+        if (method_exists(User::class, 'isEffectiveAdmin')) {
+            $user->method('isEffectiveAdmin')->willReturn($isEffectiveAdmin ?? $isAdmin);
+        }
+
         $user->method('isApi')->willReturn($isApi);
         $user->method('getId')->willReturn('a1');
         $user->method('get')->willReturnCallback(fn (string $name) => $attributes[$name] ?? null);
@@ -194,6 +200,8 @@ class PostStartTest extends TestCase
             ->process($this->request($this->header(self::SESSION_TOKEN)));
     }
 
+    // Access scopes exist since EspoCRM 10.1.
+    #[RequiresMethod(User::class, 'isEffectiveAdmin')]
     public function testRefusedForATokenWithoutTheAdminScope(): void
     {
         // An administrator whose session is limited by scopes without the admin scope (EspoCRM 10.1+).

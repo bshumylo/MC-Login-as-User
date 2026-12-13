@@ -6,6 +6,7 @@ namespace tests\unit\Espo\Modules\LoginAsUser\Classes\Impersonation;
 
 use Espo\Entities\User;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TargetPolicy;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 
 class TargetPolicyTest extends TestCase
@@ -142,6 +143,7 @@ class TargetPolicyTest extends TestCase
         $this->assertFalse($policy->isAllowed($this->user('b', ['super' => true]), $super));
     }
 
+    #[RequiresMethod(User::class, 'isEffectiveAdmin')]
     public function testAdminLimitedByScopesWithoutTheAdminScopeMayNot(): void
     {
         $policy = new TargetPolicy();
@@ -150,6 +152,7 @@ class TargetPolicyTest extends TestCase
         $this->assertFalse($policy->isAllowed($this->user('b', ['admin' => true], []), $this->user('u')));
     }
 
+    #[RequiresMethod(User::class, 'isEffectiveAdmin')]
     public function testAdminLimitedByScopesWithTheAdminScopeMay(): void
     {
         $actor = $this->user('a', ['admin' => true], ['Admin', 'Account']);
