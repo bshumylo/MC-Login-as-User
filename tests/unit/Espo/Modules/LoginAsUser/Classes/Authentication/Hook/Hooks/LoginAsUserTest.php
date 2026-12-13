@@ -216,6 +216,7 @@ class LoginAsUserTest extends TestCase
         $this->assertSame('a1', $admin->getId());
         $this->assertNull($admin->get(LoginAsUser::ACTOR_ATTRIBUTE));
     }
+
     public function testNoSwapWhenAnotherUserLoginIsDisabled(): void
     {
         $admin = $this->admin();
@@ -245,5 +246,31 @@ class LoginAsUserTest extends TestCase
 
         $this->assertSame('r1', $regular->getId());
         $this->assertNull($regular->get(LoginAsUser::ACTOR_ATTRIBUTE));
+    }
+
+    public function testForgedCookieIsIgnoredWithoutLoggingWhenDisabled(): void
+    {
+        $log = $this->createMock(Log::class);
+        $log->expects($this->never())->method('warning');
+        $log->expects($this->never())->method('error');
+
+        $admin = $this->admin();
+        $target = $this->user(['id' => 'u1', 'type' => User::TYPE_REGULAR, 'isActive' => true]);
+
+        $this->process($admin, $target, self::TOKEN, ['authAnotherUserDisabled' => true], $log, 'forged.cookie-value');
+
+        $this->assertSame('a1', $admin->getId());
+    }
+
+    public function testNoSwapForAnAdministratorLimitedByScopesWithoutTheAdminScope(): void
+    {
+        $admin = $this->admin();
+        $admin->set('scopes', ['Account']);
+        $target = $this->user(['id' => 'u1', 'type' => User::TYPE_REGULAR, 'isActive' => true]);
+
+        $this->process($admin, $target);
+
+        $this->assertSame('a1', $admin->getId());
+        $this->assertNull($admin->get(LoginAsUser::ACTOR_ATTRIBUTE));
     }
 }

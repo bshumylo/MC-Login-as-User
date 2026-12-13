@@ -12,8 +12,9 @@ class TargetPolicyTest extends TestCase
 {
     /**
      * @param array<string, bool> $flags
+     * @param ?string[] $scopes Access scopes of the session (EspoCRM 10.1+); null means no limits.
      */
-    private function user(string $id, array $flags = []): User
+    private function user(string $id, array $flags = [], ?array $scopes = null): User
     {
         $flags += [
             'admin' => false,
@@ -24,12 +25,21 @@ class TargetPolicyTest extends TestCase
             'portal' => false,
         ];
 
-        return new class ($id, $flags) extends User {
+        return new class ($id, $flags, $scopes) extends User {
             /**
              * @param array<string, bool> $flags
+             * @param ?string[] $fakeScopes
              */
-            public function __construct(private string $fakeId, private array $flags)
+            public function __construct(private string $fakeId, private array $flags, private ?array $fakeScopes)
             {}
+
+            /**
+             * @return ?string[]
+             */
+            public function getScopes(): ?array
+            {
+                return $this->fakeScopes;
+            }
 
             public function getId(): string
             {
@@ -130,6 +140,21 @@ class TargetPolicyTest extends TestCase
 
         $this->assertFalse($policy->isAllowed($this->user('a', ['admin' => true]), $super));
         $this->assertFalse($policy->isAllowed($this->user('b', ['super' => true]), $super));
+    }
+
+    public function testAdminLimitedByScopesWithoutTheAdminScopeMayNot(): void
+    {
+        $policy = new TargetPolicy();
+
+        $this->assertFalse($policy->isAllowed($this->user('a', ['admin' => true], ['Account']), $this->user('u')));
+        $this->assertFalse($policy->isAllowed($this->user('b', ['admin' => true], []), $this->user('u')));
+    }
+
+    public function testAdminLimitedByScopesWithTheAdminScopeMay(): void
+    {
+        $actor = $this->user('a', ['admin' => true], ['Admin', 'Account']);
+
+        $this->assertTrue((new TargetPolicy())->isAllowed($actor, $this->user('u')));
     }
 
     public function testSuperAdminMayActAsRegularUser(): void

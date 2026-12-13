@@ -47,19 +47,19 @@ class PostStart implements Action
             throw new Forbidden('Missing required header.');
         }
 
-        // The same switch that turns off the core "log in as another user" feature.
-        if ($this->config->get('authAnotherUserDisabled')) {
-            throw new Forbidden('Logging in as another user is disabled.');
-        }
-
         // The API-user check is explicit: the `apiAuthForbidden` route flag is not known to every supported core.
         if (
-            !$this->user->isAdmin() ||
+            !TargetPolicy::isEffectiveAdmin($this->user) ||
             $this->user->isApi() ||
-            $this->user->get(LoginAsUser::ACTOR_ATTRIBUTE) ||
-            $this->hasNoAdminScope()
+            $this->user->get(LoginAsUser::ACTOR_ATTRIBUTE)
         ) {
             throw new Forbidden('Only administrators can log in as other users.');
+        }
+
+        // The same switch that turns off the core "log in as another user" feature. It is checked after
+        // the admin check, so only administrators can learn whether it is on (the same as in the core).
+        if ($this->config->get('authAnotherUserDisabled')) {
+            throw new Forbidden('Logging in as another user is disabled.');
         }
 
         $targetId = $request->getParsedBody()->userId ?? null;
@@ -114,17 +114,6 @@ class PostStart implements Action
 
         return ResponseComposer::json(['success' => true, 'ttl' => $ttl])
             ->addHeader('Set-Cookie', $this->cookie->create($this->codec->encode($ticket), $ttl));
-    }
-
-    /**
-     * EspoCRM 10.1+: an OAuth token of an administrator can be limited to some scopes.
-     * Without the admin scope the token must not act as an administrator (core `User::isEffectiveAdmin`).
-     */
-    private function hasNoAdminScope(): bool
-    {
-        $scopes = $this->user->get('scopes');
-
-        return is_array($scopes) && !in_array('Admin', $scopes, true);
     }
 
     private function getTtl(): int

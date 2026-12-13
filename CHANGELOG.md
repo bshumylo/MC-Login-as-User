@@ -3,8 +3,9 @@
 ## Unreleased
 
 ### Security
-- The core setting `authAnotherUserDisabled` now also turns off *Login as User*: the start endpoint refuses, and an existing ticket is ignored.
-- An OAuth token of an administrator without the admin scope (EspoCRM 10.1+) cannot start acting as another user.
+- The core setting `authAnotherUserDisabled` now also turns off *Login as User*: the start endpoint refuses, an existing ticket is ignored, and the *Login as User* button is hidden. If the setting is turned on while an administrator acts as another user, the next requests are served as the administrator; the *Acting as …* banner goes away after the page is reloaded.
+- Only administrators can learn whether the setting is on: the start endpoint checks the administrator first.
+- Hardening: an administrator session limited by access scopes without the admin scope (EspoCRM 10.1+) cannot start acting as another user or use a ticket. EspoCRM already refuses such tokens on these endpoints; this is a second line of defence.
 - A ticket cookie sent by a non-administrator is ignored before it is decoded, so it cannot fill the log.
 
 ## 1.0.2

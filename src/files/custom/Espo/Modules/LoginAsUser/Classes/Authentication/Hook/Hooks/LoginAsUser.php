@@ -46,9 +46,9 @@ class LoginAsUser implements OnResult
             return;
         }
 
-        // Only an administrator can hold a ticket. Returning here also keeps a forged cookie
-        // of a regular user from writing a log line on every request.
-        if (!$admin->isAdmin()) {
+        // Only an administrator (not limited by access scopes) can hold a ticket. Returning here also keeps
+        // a forged cookie of a regular user from writing a log line on every request.
+        if (!TargetPolicy::isEffectiveAdmin($admin)) {
             return;
         }
 
