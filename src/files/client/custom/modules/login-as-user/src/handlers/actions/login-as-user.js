@@ -6,7 +6,9 @@ define(['action-handler', 'login-as-user:helpers/impersonation'], (Dep, imperson
             const model = this.view.model;
             const user = this.view.getUser();
 
+            // The core setting that turns off "log in as another user" turns off this action too.
             return user.isAdmin() &&
+                !this.view.getConfig().get('authAnotherUserDisabled') &&
                 !impersonation.getState(this.view.getHelper()) &&
                 model.id !== user.id &&
                 model.isRegular();

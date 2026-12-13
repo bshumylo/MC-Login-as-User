@@ -8,6 +8,7 @@ use Espo\Core\Api\Request;
 use Espo\Core\Authentication\AuthenticationData;
 use Espo\Core\Authentication\Hook\OnResult;
 use Espo\Core\Authentication\Result;
+use Espo\Core\Utils\Config;
 use Espo\Core\Utils\Log;
 use Espo\Entities\User;
 use Espo\Modules\LoginAsUser\Classes\Impersonation\TargetPolicy;
@@ -32,6 +33,7 @@ class LoginAsUser implements OnResult
         private TicketCodec $codec,
         private TargetPolicy $policy,
         private Log $log,
+        private Config $config,
     ) {}
 
     public function process(Result $result, AuthenticationData $data, Request $request): void
@@ -41,6 +43,17 @@ class LoginAsUser implements OnResult
         $admin = $result->getUser();
 
         if ($value === null || $value === '' || $token === null || $token === '' || $admin === null) {
+            return;
+        }
+
+        // Only an administrator (not limited by access scopes) can hold a ticket. Returning here also keeps
+        // a forged cookie of a regular user from writing a log line on every request.
+        if (!TargetPolicy::isEffectiveAdmin($admin)) {
+            return;
+        }
+
+        // The same switch that turns off the core "log in as another user" feature.
+        if ($this->config->get('authAnotherUserDisabled')) {
             return;
         }
 

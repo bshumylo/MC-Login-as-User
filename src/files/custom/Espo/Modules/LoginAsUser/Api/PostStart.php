@@ -48,8 +48,18 @@ class PostStart implements Action
         }
 
         // The API-user check is explicit: the `apiAuthForbidden` route flag is not known to every supported core.
-        if (!$this->user->isAdmin() || $this->user->isApi() || $this->user->get(LoginAsUser::ACTOR_ATTRIBUTE)) {
+        if (
+            !TargetPolicy::isEffectiveAdmin($this->user) ||
+            $this->user->isApi() ||
+            $this->user->get(LoginAsUser::ACTOR_ATTRIBUTE)
+        ) {
             throw new Forbidden('Only administrators can log in as other users.');
+        }
+
+        // The same switch that turns off the core "log in as another user" feature. It is checked after
+        // the admin check, so only administrators can learn whether it is on (the same as in the core).
+        if ($this->config->get('authAnotherUserDisabled')) {
+            throw new Forbidden('Logging in as another user is disabled.');
         }
 
         $targetId = $request->getParsedBody()->userId ?? null;

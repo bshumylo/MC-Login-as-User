@@ -55,6 +55,7 @@ To end a session earlier, click *Return to My Account* or log out.
 - **Administrators only, regular users only.** You can act only as an active regular user, the same rule as the built-in EspoCRM feature. You cannot act as yourself, as an administrator or super-admin, or as a portal, API, system or inactive user. API users cannot start a session. The rules are checked when the session starts and on every request.
 - **A signed ticket, not a plain cookie.** The start request creates an **HttpOnly** cookie signed with the `cryptKey` of your instance. It names the administrator, the target user, the auth token of the current session and an expiry. It cannot be forged, reused after logout or in another session, or read by scripts. Invalid tickets are ignored.
 - **Time-limited.** One hour by default (see Settings).
+- **Follows the core switch.** When *Disable logging in as another user* (`authAnotherUserDisabled`) is on in EspoCRM, Login as User is off too: the button is hidden and existing tickets are ignored.
 - **Logged.** Start and end are written to the log at the `warning` level, so the lines are kept with default log settings.
 - Use it only with the knowledge of your team, and only when you need it. Everything you do is recorded as the other user.
 

@@ -14,7 +14,7 @@ class TargetPolicy
 {
     public function isAllowed(User $actor, User $target): bool
     {
-        if (!$actor->isAdmin() || !$actor->isActive()) {
+        if (!self::isEffectiveAdmin($actor) || !$actor->isActive()) {
             return false;
         }
 
@@ -29,5 +29,16 @@ class TargetPolicy
         // The same rule as the EspoCRM core "log in as another user" feature: regular users only.
         // No administrators, super-admins, portal, API or system users.
         return $target->isRegular();
+    }
+
+    /**
+     * An administrator whose session is not limited by access scopes. EspoCRM 10.1+ can limit the token
+     * of an administrator to some scopes; without the admin scope it must not act as an administrator.
+     * EspoCRM 10.0 has no scopes, so there it is the plain admin check.
+     */
+    public static function isEffectiveAdmin(User $user): bool
+    {
+        // @phpstan-ignore function.alreadyNarrowedType (the method does not exist in EspoCRM 10.0)
+        return method_exists($user, 'isEffectiveAdmin') ? $user->isEffectiveAdmin() : $user->isAdmin();
     }
 }
