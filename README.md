@@ -64,7 +64,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## For developers
 
-**Build the ZIP locally.** The extension uses the official template.
+**Build the ZIP locally.** The extension uses the official template. The build tools need Node.js 22.18 or newer.
 
 ```bash
 npm ci

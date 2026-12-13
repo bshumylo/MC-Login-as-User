@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Build
+- Build tools: espo-extension-tools 0.5.0 (Babel 8, newer adm-zip and archiver). The ZIP content does not change. Local builds need Node.js 22.18 or newer.
+
 ## 1.0.3
 
 ### Security
