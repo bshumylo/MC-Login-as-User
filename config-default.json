@@ -1,7 +1,7 @@
 {
     "espocrm": {
         "repository": "https://github.com/espocrm/espocrm.git",
-        "branch": "stable"
+        "branch": "10.1.6"
     },
     "database": {
         "host": "localhost",
