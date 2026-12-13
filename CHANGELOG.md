@@ -10,6 +10,7 @@
 
 ### Build
 - The release workflow gives its write token only to the steps that publish the release, not to the build.
+- The release ZIP is now named `mc-login-as-user-<version>.zip` (it was `login-as-user-<version>.zip`). Installing it over the old version works as before.
 
 ## 1.0.2
 
