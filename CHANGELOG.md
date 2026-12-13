@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Build
+- Build tools: espo-extension-tools 0.5.0 (Babel 8, newer adm-zip and archiver). The ZIP content does not change. Local builds need Node.js 22.18 or newer.
+
+## Unreleased
+
 ### Security
 - The core setting `authAnotherUserDisabled` now also turns off *Login as User*: the start endpoint refuses, an existing ticket is ignored, and the *Login as User* button is hidden. If the setting is turned on while an administrator acts as another user, the next requests are served as the administrator; the *Acting as …* banner goes away after the page is reloaded. The ticket cookie is kept until it expires or the administrator stops; if the setting is turned off again before that, acting as the user resumes.
 - Only administrators can learn whether the setting is on: the start endpoint checks the administrator first.
