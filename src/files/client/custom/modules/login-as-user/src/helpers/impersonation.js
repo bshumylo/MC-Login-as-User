@@ -41,6 +41,29 @@ define(() => {
         },
 
         /**
+         * Ends "login as user" and opens the home page as the administrator.
+         *
+         * The browser cache (metadata, language, layouts) may hold the data of the user: EspoCRM refetches it
+         * when the cache timestamp changes, for example after an upgrade. For a regular user the server cuts
+         * this data by ACL. The core clears the cache when another user logs in; this extension changes the user
+         * without a login, so it clears the cache itself. The next page load fetches the data as the
+         * administrator. The cache is not cleared at start: when the ticket expires, the browser must still
+         * hold the data of the administrator.
+         *
+         * @param {module:view-helper} helper
+         * @return {Promise}
+         */
+        stopAndReload(helper) {
+            return this.stop().then(() => {
+                if (helper.cache) {
+                    helper.cache.clear();
+                }
+
+                this.reloadToHome();
+            });
+        },
+
+        /**
          * Versions before 1.0.0 kept the target user id in a plain cookie. It is not used anymore.
          */
         removeLegacyCookie() {

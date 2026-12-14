@@ -84,7 +84,9 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             button.addEventListener('click', () => {
                 button.disabled = true;
 
-                impersonation.stop().then(() => impersonation.reloadToHome());
+                impersonation.stopAndReload(this.getHelper())
+                    // EspoCRM shows the error. Let the administrator try again.
+                    .catch(() => button.disabled = false);
             });
 
             banner.append(text, button);
