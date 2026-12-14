@@ -35,7 +35,7 @@ Version **1.0.4** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 2. Install the new ZIP over the old one (**Administration → Extensions → Upload → Install**).
 3. Version notes:
    - From versions before 1.0: the old `login-as-user-id` cookie is removed automatically and is no longer used.
-   - **1.0.4**: fixes a blank page after *Return to My Account*. If you saw it, clear the browser data of the site once.
+   - **1.0.4**: fixes a blank page after *Return to My Account*. Installing 1.0.4 clears the browser cache. If the page is still blank, clear the site data in the browser once.
    - **1.0.3**: the EspoCRM setting `authAnotherUserDisabled` now also turns off Login as User. See Security.
    - **1.0.2**: only active regular users can be chosen now. See Security.
    - Releases 1.0.1 and older use tags without the `v` prefix.

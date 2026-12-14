@@ -3,7 +3,7 @@
 ## 1.0.4
 
 ### Fixed
-- After *Return to My Account* the page could stay blank, also after a reload, until the browser data of the site was cleared. Cause: when the EspoCRM cache changes (for example after an upgrade) while an administrator acts as a user, the browser saves the metadata and language of that user, which the server cuts by ACL. The administrator then got this data back. Now the extension clears the EspoCRM browser cache when the administrator returns, as the core does when another user logs in.
+- After *Return to My Account* the page could stay blank, also after a reload, until the browser data of the site was cleared. Cause: when the browser fetches metadata or language while an administrator acts as a user (for example after an upgrade, or when the user has another UI language), it saves the data of that user, which the server cuts by ACL. The administrator could then get this data back. Now the extension clears the EspoCRM browser cache when the administrator returns, as the core does when another user logs in.
 - If the return request fails, the *Return to My Account* button in the banner works again; before, it stayed disabled until a reload.
 
 ### Build

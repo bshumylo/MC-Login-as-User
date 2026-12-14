@@ -9,7 +9,7 @@ define(['handlers/navbar-menu', 'login-as-user:helpers/impersonation'], (Dep, im
                 return;
             }
 
-            // EspoCRM shows the error if the request fails.
+            // EspoCRM shows the error of a failed request.
             impersonation.stopAndReload(this.view.getHelper()).catch(() => {});
         }
     };
