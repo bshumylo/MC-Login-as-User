@@ -1,6 +1,6 @@
 {
   "name": "mc-login-as-user",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Adds the \"Login as User\" feature for administrators, making it, for example, easier to debug ACL.",
   "scripts": {
     "sa": "vendor/bin/phpstan",
