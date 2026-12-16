@@ -14,3 +14,6 @@
 
 # Release packages kept locally
 /mc-login-as-user-*.zip
+
+# Local passwords and settings
+.env
