@@ -55,26 +55,19 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             banner.setAttribute('role', 'status');
 
             const name = this.getUser().get('name') || this.getUser().get('userName') || '';
-
             const text = document.createElement('span');
-            const nameElement = document.createElement('strong');
 
             text.className = 'login-as-user-banner-text';
-            nameElement.className = 'login-as-user-banner-name';
-            nameElement.textContent = name;
-            const labelElement = document.createElement('span');
-
-            labelElement.className = 'login-as-user-banner-label';
-            labelElement.textContent = this.translate('loginAsUserActingAs', 'labels') + ' ';
-            text.append(labelElement, nameElement);
-            // The name can be cut on a narrow screen. The tooltip shows it in full on a computer.
-            text.title = name;
+            // A function, so that "$" characters in the name are not read as replacement patterns.
+            text.textContent = this.translate('actingAs', 'labels').replace('{name}', () => name);
+            // A long name can be cut to one line. The tooltip shows the full text on a computer.
+            text.title = text.textContent;
 
             const returnLabel = this.translate('Return to My Account', 'labels');
             const button = document.createElement('button');
 
             button.type = 'button';
-            button.className = 'btn btn-xs login-as-user-banner-button';
+            button.className = 'btn btn-default btn-xs';
             button.textContent = this.translate('loginAsUserReturn', 'labels');
             // The short label is on the button. Screen readers and the tooltip get the full one.
             button.title = returnLabel;

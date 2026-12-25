@@ -2,7 +2,7 @@
     "labels": {
         "Login as User": "Login as User",
         "Return to My Account": "Return to My Account",
-        "loginAsUserActingAs": "Acting as:",
+        "actingAs": "Acting as {name}",
         "loginAsUserReturn": "Return"
     }
 }
