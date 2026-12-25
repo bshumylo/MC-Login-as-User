@@ -35,7 +35,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 2. Install the new ZIP over the old one (**Administration → Extensions → Upload → Install**).
 3. Version notes:
    - From versions before 1.0: the old `login-as-user-id` cookie is removed automatically and is no longer used.
-   - **1.0.5**: on phones the banner is a strip at the top of the page and no longer covers buttons, dialogs or the MC PWA bottom bar. After the install, reload the page once.
+   - **1.0.5**: on phones the banner is a strip at the top of the page and no longer covers buttons, dialogs or the MC PWA bottom bar. After the install, reload the page once. From 1.0.5, EspoCRM shows new versions of Login as User in the administrator notifications (checked once a day).
    - **1.0.4**: fixes a blank page after *Return to My Account*. Installing 1.0.4 clears the browser cache. If the page is still blank, clear the site data in the browser once.
    - **1.0.3**: the EspoCRM setting `authAnotherUserDisabled` now also turns off Login as User. See Security.
    - **1.0.2**: only active regular users can be chosen now. See Security.
@@ -73,7 +73,7 @@ npm ci
 node build --extension   # creates build/mc-login-as-user-<version>.zip
 ```
 
-**Releases.** Raise the version in `extension.json` and `package.json` and merge it into `main`. The workflow [.github/workflows/release.yml](.github/workflows/release.yml) creates the release `vX.Y.Z` with `mc-login-as-user-X.Y.Z.zip` automatically. The same workflow is used in all MC extension repositories. See [CHANGELOG.md](CHANGELOG.md) for the history.
+**Releases.** Raise the version in `extension.json` and `package.json` and merge it into `main`. The workflow [.github/workflows/release.yml](.github/workflows/release.yml) creates the release `vX.Y.Z` with `mc-login-as-user-X.Y.Z.zip` automatically. The same workflow is used in all MC extension repositories. It also publishes the latest version to GitHub Pages (`release/latest/`) for the update notifications in EspoCRM; `checkVersionUrl` in `extension.json` points there, and the workflow adds it to the ZIP manifest. A locally built ZIP has no `checkVersionUrl`. See [CHANGELOG.md](CHANGELOG.md) for the history.
 
 **Technical notes.** The start and stop endpoints are `POST /api/v1/LoginAsUser/start` and `POST /api/v1/LoginAsUser/stop`. The start request is accepted only with the auth token of the current session. The code is in `src/files/custom/Espo/Modules/LoginAsUser/`; unit tests are in `tests/unit/` (`npm run unit-tests`).
 

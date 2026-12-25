@@ -97,4 +97,6 @@ jobs:
           node build --extension
           version=$(node -p "require('./extension.json').version")
           test -f "build/mc-login-as-user-$version.zip"
+          # The same check and manifest change as in the release workflow.
+          .github/scripts/check-version-url.sh "build/mc-login-as-user-$version.zip" extension.json
           unzip -l "build/mc-login-as-user-$version.zip" | tail -n 3

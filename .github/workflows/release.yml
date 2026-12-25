@@ -22,6 +22,16 @@ name: Release
 #     the template builds build/<name>-<version>.zip;
 #   - without package.json: manifest.json, files/ and scripts/ (when present),
 #     LICENSE and README.md are zipped.
+#
+# Update notifications in EspoCRM (only when the version file has
+# "checkVersionUrl"):
+#   - .github/scripts/check-version-url.sh puts the URL into the ZIP manifest
+#     (ext-template does not copy it) and checks that it is
+#     https://<owner>.github.io/<repository>/;
+#   - after a new release, the job "pages" publishes release/latest/index.html
+#     with {"version": "<version>"} to GitHub Pages (Settings -> Pages ->
+#     Source: GitHub Actions), then reads it back the way EspoCRM does:
+#     HTTP 200, no redirect, the new version.
 
 on:
   push:
@@ -32,8 +42,7 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release
@@ -42,6 +51,13 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.exists.outputs.exists == 'false' }}
+      version: ${{ steps.version.outputs.version }}
+      check_url: ${{ steps.build.outputs.check_url }}
+      name: ${{ steps.version.outputs.name }}
     # GH_TOKEN can write to the repository. It is set only on the steps that
     # call `gh`, so third-party build code (npm ci, node build) cannot read it.
     env:
@@ -78,6 +94,8 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version_file=$version_file" >> "$GITHUB_OUTPUT"
+          echo "name=$(jq -r .name "$version_file")" >> "$GITHUB_OUTPUT"
 
       - name: Skip if the release exists
         id: exists
@@ -102,6 +120,7 @@ jobs:
         if: steps.exists.outputs.exists == 'false'
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          VERSION_FILE: ${{ steps.version.outputs.version_file }}
         run: |
           set -euo pipefail
           # The ZIP is always named after the repository: MC-Team-Board -> mc-team-board-<version>.zip
@@ -127,9 +146,11 @@ jobs:
             done
             zip -rq "$zip_path" "${parts[@]}"
           fi
+          check_url=$(.github/scripts/check-version-url.sh "$zip_path" "$VERSION_FILE")
           unzip -l "$zip_path" | tail -n 1
           sha256sum "$zip_path" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "zip=$zip_path" >> "$GITHUB_OUTPUT"
+          echo "check_url=$check_url" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$zip_path" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Create the tag and the release
@@ -146,3 +167,61 @@ jobs:
             --title "$TAG" \
             --notes "SHA-256 of $(basename "$ZIP"): \`$SHA256\`" \
             --generate-notes
+
+      - name: Prepare the update page
+        if: steps.exists.outputs.exists == 'false' && steps.build.outputs.check_url != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pages/release/latest"
+          mkdir -p "$dir"
+          jq -n --arg version "$VERSION" '{version: $version}' > "$dir/index.html"
+          cat "$dir/index.html"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.exists.outputs.exists == 'false' && steps.build.outputs.check_url != ''
+        with:
+          path: ${{ runner.temp }}/pages
+
+  pages:
+    needs: release
+    if: needs.release.outputs.created == 'true' && needs.release.outputs.check_url != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Check the update page as EspoCRM does
+        env:
+          CHECK_URL: ${{ needs.release.outputs.check_url }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          VERSION: ${{ needs.release.outputs.version }}
+          NAME: ${{ needs.release.outputs.name }}
+        run: |
+          set -euo pipefail
+          if [ "${PAGE_URL%/}/" != "$CHECK_URL" ]; then
+            echo "::error::GitHub Pages URL is $PAGE_URL, but checkVersionUrl is $CHECK_URL."
+            exit 1
+          fi
+          # EspoCRM: <checkVersionUrl>release/latest/?name=<name>, redirects are not followed.
+          url="${CHECK_URL}release/latest/?name=$(jq -rn --arg name "$NAME" '$name | @uri')"
+          echo "GET $url"
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-redirs 0 "$url" || echo 000)
+            found=$(jq -r '.version? // empty' body.json 2>/dev/null || true)
+            echo "Attempt $attempt: HTTP $code, version \"$found\""
+            if [ "$code" = "200" ] && [ "$found" = "$VERSION" ]; then
+              echo "Update page OK: $url returns version $VERSION." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$url does not return HTTP 200 with version $VERSION."
+          exit 1

@@ -35,7 +35,7 @@
 2. Встановіть новий ZIP поверх старого (**Адміністрування → Розширення → Завантажити → Встановити**).
 3. Примітки до версій:
    - З версій до 1.0: старий cookie `login-as-user-id` видаляється автоматично й більше не використовується.
-   - **1.0.5**: на телефоні банер став смугою вгорі сторінки і більше не закриває кнопки, вікна і нижню панель MC PWA. Після встановлення один раз перезавантажте сторінку.
+   - **1.0.5**: на телефоні банер став смугою вгорі сторінки і більше не закриває кнопки, вікна і нижню панель MC PWA. Після встановлення один раз перезавантажте сторінку. Від 1.0.5 EspoCRM показує нові версії Login as User у сповіщеннях адміністратора (перевірка раз на добу).
    - **1.0.4**: виправляє порожню сторінку після «Повернутися до мого облікового запису». Встановлення 1.0.4 очищає кеш браузера. Якщо сторінка все одно порожня, один раз очистіть дані сайту в браузері.
    - **1.0.3**: налаштування EspoCRM `authAnotherUserDisabled` тепер вимикає і Login as User. Див. «Безпека».
    - **1.0.2**: тепер можна обрати лише активних звичайних користувачів. Див. «Безпека».
@@ -73,7 +73,7 @@ npm ci
 node build --extension   # створює build/mc-login-as-user-<version>.zip
 ```
 
-**Релізи.** Підвищте версію в `extension.json` і `package.json` та злийте зміни в `main`. Workflow [.github/workflows/release.yml](.github/workflows/release.yml) сам створить реліз `vX.Y.Z` з `mc-login-as-user-X.Y.Z.zip`. Той самий workflow використовується в усіх репозиторіях розширень MC. Історію змін див. у [CHANGELOG.md](CHANGELOG.md).
+**Релізи.** Підвищте версію в `extension.json` і `package.json` та злийте зміни в `main`. Workflow [.github/workflows/release.yml](.github/workflows/release.yml) сам створить реліз `vX.Y.Z` з `mc-login-as-user-X.Y.Z.zip`. Той самий workflow використовується в усіх репозиторіях розширень MC. Він також публікує останню версію на GitHub Pages (`release/latest/`) для сповіщень про оновлення в EspoCRM; туди вказує `checkVersionUrl` в `extension.json`, а workflow додає це поле в маніфест ZIP. У ZIP, зібраному локально, `checkVersionUrl` немає. Історію змін див. у [CHANGELOG.md](CHANGELOG.md).
 
 **Технічні нотатки.** Endpoint-и старту й зупинки: `POST /api/v1/LoginAsUser/start` і `POST /api/v1/LoginAsUser/stop`. Запит на старт приймається лише з auth token поточної сесії. Код розміщено в `src/files/custom/Espo/Modules/LoginAsUser/`; unit-тести — у `tests/unit/` (`npm run unit-tests`).
 

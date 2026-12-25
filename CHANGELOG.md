@@ -2,6 +2,9 @@
 
 ## 1.0.5
 
+### Added
+- Update notifications: EspoCRM now shows a new version of Login as User in the administrator notifications, as for official extensions. The manifest has `checkVersionUrl`. EspoCRM checks it once a day (the scheduled job "Check for New Versions of Installed Extensions"), so a new release appears within about two days. It works only after 1.0.5 is installed, and only when *Administration → Notifications → Show notification when new versions of extensions are available* is on (the default) and cron runs.
+
 ### Fixed
 - On phones (screens up to 767px wide) the *Acting as …* banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA. Now it is a thin strip at the top of the page, in the normal page flow: it moves the page down and covers nothing. It scrolls away with the page; *Return to My Account* stays in the user menu. A long text wraps to the next line and is never cut.
 - The banner covered dialogs: EspoCRM dialogs and their buttons now show above it (on wider screens the banner stays in the bottom corner, next to the side navbar when the theme has one).
@@ -11,6 +14,9 @@
 
 ### Changed
 - The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size.
+
+### Build
+- The release workflow puts `checkVersionUrl` from `extension.json` into the ZIP manifest (the template does not copy it) and checks that it is the GitHub Pages address of this repository. After a new release it publishes `release/latest/index.html` with `{"version": "<version>"}` to GitHub Pages and reads it back the way EspoCRM does. The CI package build makes the same check. A ZIP built locally with `node build --extension` has no `checkVersionUrl`; install the release ZIP.
 
 ## 1.0.4
 
