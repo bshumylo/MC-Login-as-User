@@ -7,8 +7,9 @@ name: Release
 #   - version file: extension.json (ext-template layout) or manifest.json;
 #   - tag and release name: v<version>, for example v1.2.3;
 #   - the ZIP is built from that commit and attached to the release.
-# Nothing happens when the release for that version already exists, so a
-# push to main without a version bump never overwrites a release.
+# When the release for that version already exists, it is not built or
+# overwritten again, so a push to main without a version bump never changes a
+# release (on main the update page below is published again).
 #
 # Other ways to start it:
 #   - push a tag v<version> (it must match the version file);
