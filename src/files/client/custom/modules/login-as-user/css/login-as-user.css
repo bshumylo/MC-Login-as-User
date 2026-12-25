@@ -42,6 +42,11 @@ body.login-as-user-active #main .stick-sub.button-container {
     padding-top: calc(var(--padding-small-vertical) + var(--login-as-user-sticky-shift));
 }
 
+/* The page itself also moves down by the shift, so its header has the same gap below the box as the box has above. */
+body.login-as-user-active #main {
+    padding-top: var(--login-as-user-sticky-shift);
+}
+
 body.login-as-user-active #main .kanban-head-container.sticked {
     padding-top: var(--login-as-user-sticky-shift);
 }
