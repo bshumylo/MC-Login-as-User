@@ -25,7 +25,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 
 ## Installation
 
-1. Download `mc-login-as-user-1.0.5.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
+1. Download `mc-login-as-user-X.Y.Z.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
 2. In EspoCRM open **Administration → Extensions → Upload**, choose the ZIP, then click **Install**. The installer rebuilds the system itself. Run **Administration → Rebuild** only if something looks wrong.
 3. No setup is needed. Open **Administration → Users**, choose an active regular user and use **Login as User** in the actions menu (top right of the record). Only administrators see this item.
 
@@ -33,13 +33,9 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 
 1. Make a backup of the database and files.
 2. Install the new ZIP over the old one (**Administration → Extensions → Upload → Install**).
-3. Version notes:
-   - From versions before 1.0: the old `login-as-user-id` cookie is removed automatically and is no longer used.
-   - **1.0.5**: the banner is compact and always visible at the top. On phones it no longer covers buttons, dialogs or the MC PWA bottom bar. After the install, reload the page once.
-   - **1.0.4**: fixes a blank page after *Return to My Account*. Installing 1.0.4 clears the browser cache. If the page is still blank, clear the site data in the browser once.
-   - **1.0.3**: the EspoCRM setting `authAnotherUserDisabled` now also turns off Login as User. See Security.
-   - **1.0.2**: only active regular users can be chosen now. See Security.
-   - Releases 1.0.1 and older use tags without the `v` prefix.
+3. Reload the page in the browser once.
+
+The history of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Settings
 
