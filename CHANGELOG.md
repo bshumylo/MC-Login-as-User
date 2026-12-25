@@ -2,15 +2,20 @@
 
 ## 1.0.5
 
-### Fixed
-- On phones (screens up to 767px wide) the *Acting as …* banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA. Now it is a thin strip at the top of the page, in the normal page flow: it moves the page down and covers nothing. It scrolls away with the page; *Return to My Account* stays in the user menu. A long text wraps to the next line and is never cut.
-- The banner covered dialogs: EspoCRM dialogs and their buttons now show above it (on wider screens the banner stays in the bottom corner, next to the side navbar when the theme has one).
-- The core style for notifications (`body > .alert`) no longer limits the banner width.
-- On wider screens with the side navbar, the banner is placed next to the navbar and no longer covers its last tabs and dropdowns. It follows the reading direction (right-to-left languages).
-- A user name with `$` characters is shown correctly in the banner.
-
 ### Changed
-- The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size.
+- The *Acting as* banner is now compact and always visible at the top of the screen, on every screen size:
+  - Phones (up to 767px, where the MC PWA bottom bar shows): a strip of fixed height across the top. The page and the core bars that stick to the top (list header, record buttons) move down by its height, so it covers nothing.
+  - Wider screens with the side navbar: a small box in the top bar, next to the navbar and away from the search field.
+  - Wider screens with the top navbar: the top bar holds the tabs, so the box stays in the bottom start corner.
+- New short texts, the same on all screens: *Acting as:* **name** and a **Return** button. A long name is cut with "…" (the full name shows on hover on a computer). The button keeps the full *Return to My Account* text as its tooltip and for screen readers. The button follows the banner colors.
+- The label `actingAs` is replaced by `loginAsUserActingAs` and `loginAsUserReturn` (English, Ukrainian, Czech).
+- The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size; positions follow the reading direction (right-to-left languages).
+
+### Fixed
+- On phones the banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA.
+- The banner covered dialogs: EspoCRM dialogs and their buttons now show above it.
+- The core style for notifications (`body > .alert`) no longer limits the banner width.
+- A user name with `$` characters is shown correctly in the banner.
 
 ## 1.0.4
 
