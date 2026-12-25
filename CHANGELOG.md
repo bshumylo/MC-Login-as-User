@@ -3,10 +3,11 @@
 ## 1.0.5
 
 ### Changed
-- The *Acting as* banner is now compact and always visible at the top of the screen, on every screen size:
+- The *Acting as* banner is now compact and always visible. It is at the top of the screen wherever there is room:
   - Phones (up to 767px, where the MC PWA bottom bar shows): a strip of fixed height across the top. The page and the core bars that stick to the top (list header, record buttons) move down by its height, so it covers nothing.
-  - Wider screens with the side navbar: a small box in the top bar, next to the navbar and away from the search field.
-  - Wider screens with the top navbar: the top bar holds the tabs, so the box stays in the bottom start corner.
+  - Wider screens with the side navbar: a small box in the top bar, next to the navbar and away from the search field. Below 1100px the *Acting as:* label is hidden to keep room for the name. While a tab menu of the navbar is open, the box is hidden, so it does not cover the menu.
+  - Wider screens with the top navbar, and screens from 768px to 1099px with the expanded side navbar: there is no room in the top bar, so the box stays in the bottom start corner.
+  - On phones the full-screen Notifications, Global Search and Last Viewed panels start below the banner, so their close button stays visible.
 - New short texts, the same on all screens: *Acting as:* **name** and a **Return** button. A long name is cut with "…" (the full name shows on hover on a computer). The button keeps the full *Return to My Account* text as its tooltip and for screen readers. The button follows the banner colors.
 - The label `actingAs` is replaced by `loginAsUserActingAs` and `loginAsUserReturn` (English, Ukrainian, Czech).
 - The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size; positions follow the reading direction (right-to-left languages).

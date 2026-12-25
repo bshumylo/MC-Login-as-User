@@ -12,8 +12,11 @@
  * - Phones (up to 767px, the EspoCRM mobile breakpoint; the MC PWA bottom bar uses the same one): a strip of fixed
  *   height at the top. The page and the core bars that stick to the top move down by the same height.
  * - Wider screens with the side navbar (default): a small box in the top bar, next to the navbar, far from the search.
- *   Its width is limited, so it does not reach the search field and the icons on the right.
- * - Wider screens with the top navbar: the top bar holds the tabs, so the box stays in the bottom start corner.
+ *   Its width is limited, so it does not reach the search field and the icons on the right. Below 1100px the
+ *   "Acting as:" label is hidden to keep room for the name. While a tab menu of the navbar is open, the box is hidden,
+ *   because these menus open at the top of the screen next to the navbar.
+ * - Wider screens with the top navbar, and narrow wider screens (below 1100px) with the expanded side navbar: there
+ *   is no room in the top bar, so the box stays in the bottom start corner.
  */
 
 body.login-as-user-active {
@@ -89,6 +92,14 @@ body > .login-as-user-banner.alert > .login-as-user-banner-button:disabled {
         padding-top: var(--login-as-user-banner-height);
     }
 
+    /* On phones these core panels fill the screen from the top. They start below the banner, so their close button shows. */
+    html body.login-as-user-active #notifications-panel,
+    html body.login-as-user-active #global-search-panel,
+    html body.login-as-user-active #last-viewed-panel {
+        top: var(--login-as-user-banner-height);
+        height: calc(100% - var(--login-as-user-banner-height));
+    }
+
     /*
      * Core bars that stick to the top of the screen (list header, record buttons) go below the banner.
      * "[data-navbar]" makes these selectors stronger than the core "body[data-navbar="side"].minimized ..." rules.
@@ -114,11 +125,32 @@ body > .login-as-user-banner.alert > .login-as-user-banner-button:disabled {
         max-width: calc(100vw - var(--navbar-minimized-width) - var(--16px) - var(--500px));
     }
 
+    /* The tab menus of the side navbar open at the top of the screen, where the box is. */
+    body[data-navbar="side"]:has(#navbar ul.tabs li.dropdown.open) > .login-as-user-banner.alert {
+        visibility: hidden;
+    }
+
     body[data-navbar="top"] > .login-as-user-banner.alert {
         top: auto;
         bottom: calc(var(--12px) + env(safe-area-inset-bottom, 0px));
         inset-inline-start: var(--12px);
         max-width: calc(100vw - 2 * var(--12px));
+        height: var(--34px);
+        border-top-width: var(--1px);
+        border-radius: var(--border-radius);
+    }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1099px) {
+    body > .login-as-user-banner.alert .login-as-user-banner-label {
+        display: none;
+    }
+
+    body[data-navbar="side"]:not(.minimized) > .login-as-user-banner.alert {
+        top: auto;
+        bottom: calc(var(--12px) + env(safe-area-inset-bottom, 0px));
+        inset-inline-start: calc(var(--navbar-width) + var(--12px));
+        max-width: calc(100vw - var(--navbar-width) - 2 * var(--12px));
         height: var(--34px);
         border-top-width: var(--1px);
         border-radius: var(--border-radius);

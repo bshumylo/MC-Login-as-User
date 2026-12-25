@@ -62,7 +62,11 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             text.className = 'login-as-user-banner-text';
             nameElement.className = 'login-as-user-banner-name';
             nameElement.textContent = name;
-            text.append(this.translate('loginAsUserActingAs', 'labels') + ' ', nameElement);
+            const labelElement = document.createElement('span');
+
+            labelElement.className = 'login-as-user-banner-label';
+            labelElement.textContent = this.translate('loginAsUserActingAs', 'labels') + ' ';
+            text.append(labelElement, nameElement);
             // The name can be cut on a narrow screen. The tooltip shows it in full on a computer.
             text.title = name;
 
