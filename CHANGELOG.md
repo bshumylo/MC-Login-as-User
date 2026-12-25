@@ -4,7 +4,7 @@
 
 ### Fixed
 - On phones (screens up to 767px wide) the *Acting as …* banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA. Now it is a thin strip at the top of the page, in the normal page flow: it moves the page down and covers nothing. It scrolls away with the page; *Return to My Account* stays in the user menu. A long text wraps to the next line and is never cut.
-- The banner covered dialogs: EspoCRM dialogs and their buttons now show above it (on wider screens the banner stays in the bottom-left corner).
+- The banner covered dialogs: EspoCRM dialogs and their buttons now show above it (on wider screens the banner stays in the bottom corner, next to the side navbar when the theme has one).
 - The core style for notifications (`body > .alert`) no longer limits the banner width.
 - On wider screens with the side navbar, the banner is placed next to the navbar and no longer covers its last tabs and dropdowns. It follows the reading direction (right-to-left languages).
 - A user name with `$` characters is shown correctly in the banner.
