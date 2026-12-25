@@ -1,0 +1,66 @@
+/*
+ * "Login as User" banner. Colors and border come from the active theme (alert-danger, theme CSS variables).
+ *
+ * The selectors start with "body > .login-as-user-banner.alert" on purpose: the core rule "body > .alert" (for
+ * EspoCRM notifications) sets max-width, padding, border-radius and a shadow, and these selectors must win over it.
+ *
+ * Phones (up to 767px, the EspoCRM mobile breakpoint): a thin strip at the top of the page, in the normal page flow.
+ * It moves the page down instead of covering it, so it does not hide buttons, menus or the bottom bar of other
+ * extensions (for example MC PWA). It scrolls away with the page; "Return to My Account" stays in the user menu.
+ *
+ * Wider screens: a small box in the bottom-left corner. Its z-index is below the EspoCRM dialogs (backdrop 1040),
+ * so a dialog and its buttons always cover the banner.
+ */
+
+body > .login-as-user-banner.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    min-height: 0;
+    height: auto;
+    font-size: var(--font-size-small);
+}
+
+body > .login-as-user-banner.alert > .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media screen and (max-width: 767px) {
+    body > .login-as-user-banner.alert {
+        position: relative;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: none;
+        padding: 4px 8px;
+        border-width: 0 0 1px 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body > .login-as-user-banner.alert > .login-as-user-banner-text {
+        flex: 1 1 10em;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body > .login-as-user-banner.alert > .btn {
+        margin-left: auto;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    body > .login-as-user-banner.alert {
+        position: fixed;
+        left: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 1039;
+        max-width: calc(100vw - 24px);
+        padding: 6px 6px 6px 14px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--dropdown-box-shadow);
+    }
+}

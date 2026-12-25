@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5
+
+### Fixed
+- On phones (screens up to 767px wide) the *Acting as …* banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA. Now it is a thin strip at the top of the page, in the normal page flow: it moves the page down and covers nothing. It scrolls away with the page; *Return to My Account* stays in the user menu. A long user name is cut to one line; the full text shows on hover.
+- The banner covered dialogs: EspoCRM dialogs and their buttons now show above it (on wider screens the banner stays in the bottom-left corner).
+- The core style for notifications (`body > .alert`) no longer limits the banner width.
+
+### Changed
+- The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it.
+
 ## 1.0.4
 
 ### Fixed

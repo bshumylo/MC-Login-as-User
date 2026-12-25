@@ -49,31 +49,17 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
 
             const banner = document.createElement('div');
 
-            // Colors, border and shadow come from the active theme (alert-danger, theme CSS variables).
+            // Layout and position: client/custom/modules/login-as-user/css/login-as-user.css.
             banner.className = 'login-as-user-banner alert alert-danger';
             banner.setAttribute('role', 'status');
 
-            Object.assign(banner.style, {
-                position: 'fixed',
-                left: '12px',
-                bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
-                zIndex: '1100',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                margin: '0',
-                padding: '6px 6px 6px 14px',
-                minHeight: '0',
-                maxWidth: 'calc(100vw - 24px)',
-                borderRadius: 'var(--border-radius)',
-                fontSize: 'var(--font-size-small)',
-                boxShadow: 'var(--dropdown-box-shadow)',
-            });
-
             const text = document.createElement('span');
 
+            text.className = 'login-as-user-banner-text';
             text.textContent = this.translate('actingAs', 'labels')
                 .replace('{name}', this.getUser().get('name') || this.getUser().get('userName') || '');
+            // On a phone the text can be cut to one line. The tooltip shows all of it.
+            text.title = text.textContent;
 
             const button = document.createElement('button');
 
@@ -90,7 +76,8 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             });
 
             banner.append(text, button);
-            document.body.append(banner);
+            // First in the page: on a phone the banner is a strip above the navbar.
+            document.body.prepend(banner);
         }
     };
 });
