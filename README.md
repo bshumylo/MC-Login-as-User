@@ -16,6 +16,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 - **Clear records.** What you do is saved as that user (created by, modified by, stream). Action History records keep the link to your own login.
 - **A trace in the log.** The start and the manual end of every session (who, as whom, IP address) are written to the EspoCRM log.
 - **Time limit.** A session ends by itself after one hour (you can change this).
+- **Update notifications.** EspoCRM shows a new version of Login as User in the administrator notifications, as for official extensions (checked once a day).
 - **Three languages.** English, Ukrainian and Czech.
 
 ## Requirements
@@ -69,7 +70,7 @@ npm ci
 node build --extension   # creates build/mc-login-as-user-<version>.zip
 ```
 
-**Releases.** Raise the version in `extension.json` and `package.json` and merge it into `main`. The workflow [.github/workflows/release.yml](.github/workflows/release.yml) creates the release `vX.Y.Z` with `mc-login-as-user-X.Y.Z.zip` automatically. The same workflow is used in all MC extension repositories. See [CHANGELOG.md](CHANGELOG.md) for the history.
+**Releases.** Raise the version in `extension.json` and `package.json` and merge it into `main`. The workflow [.github/workflows/release.yml](.github/workflows/release.yml) creates the release `vX.Y.Z` with `mc-login-as-user-X.Y.Z.zip` automatically. The same workflow is used in all MC extension repositories. It also publishes the latest version to GitHub Pages (`release/latest/`) for the update notifications; `checkVersionUrl` in `extension.json` points there, and the workflow adds it to the ZIP manifest. A locally built ZIP has no `checkVersionUrl`. See [CHANGELOG.md](CHANGELOG.md) for the history.
 
 **Technical notes.** The start and stop endpoints are `POST /api/v1/LoginAsUser/start` and `POST /api/v1/LoginAsUser/stop`. The start request is accepted only with the auth token of the current session. The code is in `src/files/custom/Espo/Modules/LoginAsUser/`; unit tests are in `tests/unit/` (`npm run unit-tests`).
 

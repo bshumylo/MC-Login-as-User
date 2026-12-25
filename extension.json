@@ -12,5 +12,6 @@
         ">=8.3"
     ],
     "scripts": [],
+    "checkVersionUrl": "https://bshumylo.github.io/MC-Login-as-User/",
     "version": "1.0.5"
 }

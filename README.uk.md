@@ -16,6 +16,7 @@
 - **Зрозумілі записи.** Ваші дії зберігаються від імені цього користувача (створив, змінив, стрічка). Записи Action History зберігають посилання на ваш власний вхід.
 - **Слід у журналі.** Початок і ручне завершення кожної сесії (хто, як хто, IP-адреса) записуються в журнал EspoCRM.
 - **Обмеження в часі.** Сесія сама завершується через одну годину (це можна змінити).
+- **Сповіщення про оновлення.** EspoCRM показує нову версію Login as User у сповіщеннях адміністратора, як для офіційних розширень (перевірка раз на добу).
 - **Три мови.** Англійська, українська та чеська.
 
 ## Вимоги
@@ -69,7 +70,7 @@ npm ci
 node build --extension   # створює build/mc-login-as-user-<version>.zip
 ```
 
-**Релізи.** Підвищте версію в `extension.json` і `package.json` та злийте зміни в `main`. Workflow [.github/workflows/release.yml](.github/workflows/release.yml) сам створить реліз `vX.Y.Z` з `mc-login-as-user-X.Y.Z.zip`. Той самий workflow використовується в усіх репозиторіях розширень MC. Історію змін див. у [CHANGELOG.md](CHANGELOG.md).
+**Релізи.** Підвищте версію в `extension.json` і `package.json` та злийте зміни в `main`. Workflow [.github/workflows/release.yml](.github/workflows/release.yml) сам створить реліз `vX.Y.Z` з `mc-login-as-user-X.Y.Z.zip`. Той самий workflow використовується в усіх репозиторіях розширень MC. Він також публікує останню версію на GitHub Pages (`release/latest/`) для сповіщень про оновлення; туди вказує `checkVersionUrl` в `extension.json`, а workflow додає це поле в маніфест ZIP. У ZIP, зібраному локально, `checkVersionUrl` немає. Історію змін див. у [CHANGELOG.md](CHANGELOG.md).
 
 **Технічні нотатки.** Endpoint-и старту й зупинки: `POST /api/v1/LoginAsUser/start` і `POST /api/v1/LoginAsUser/stop`. Запит на старт приймається лише з auth token поточної сесії. Код розміщено в `src/files/custom/Espo/Modules/LoginAsUser/`; unit-тести — у `tests/unit/` (`npm run unit-tests`).
 

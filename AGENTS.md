@@ -28,6 +28,7 @@ These instructions are for all AI agents. Do not add a `CLAUDE.md`: Claude Code 
 A push to `main` that changes the version in `extension.json` publishes a release automatically.
 
 - `extension.json` and `package.json` must have the same version.
+- `checkVersionUrl` in `extension.json` turns on update notifications in EspoCRM. The release workflow adds it to the ZIP manifest and publishes `release/latest/` to GitHub Pages. Do not change or remove it. A local `node build --extension` ZIP has no `checkVersionUrl`.
 - Finish all checks before the version change is merged: the merge is the release.
 - A successful build does not prove that the extension works. Install the ZIP on a test instance, test the change and check the logs.
 
