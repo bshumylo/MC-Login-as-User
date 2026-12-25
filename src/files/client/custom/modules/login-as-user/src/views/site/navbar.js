@@ -67,7 +67,7 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             const button = document.createElement('button');
 
             button.type = 'button';
-            button.className = 'btn btn-default btn-xs';
+            button.className = 'btn btn-default btn-sm';
             button.textContent = this.translate('loginAsUserReturn', 'labels');
             // The short label is on the button. Screen readers and the tooltip get the full one.
             button.title = returnLabel;

@@ -7,7 +7,7 @@
   - Phones (up to 767px, where the MC PWA bottom bar shows): the box at the top. The page, the core bars that stick to the top (list header, record buttons) and the full-screen Notifications, Global Search and Last Viewed panels move down by the space it takes, so it covers nothing.
   - Wider screens with the side navbar: the box at the top, next to the navbar and away from the search field. While a tab menu of the navbar is open, the box is hidden, so it does not cover the menu.
   - Wider screens with the top navbar, and screens from 768px to 1099px with the expanded side navbar: there is no room at the top, so the box stays in the bottom start corner, as before.
-- The banner is more compact: one line, a long name is cut with "…" (the full text shows on hover on a computer), a lower button with the short label *Return*. The button keeps the full *Return to My Account* text as its tooltip and for screen readers. New label `loginAsUserReturn` (English, Ukrainian, Czech).
+- The banner is more compact: one line, a long name is cut with "…" (the full text shows on hover on a computer), a core small button (`btn-sm`, so its size, corners and font come from the theme) with the short label *Return*. The button keeps the full *Return to My Account* text as its tooltip and for screen readers. New label `loginAsUserReturn` (English, Ukrainian, Czech).
 - The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size; positions follow the reading direction (right-to-left languages).
 
 ### Fixed
