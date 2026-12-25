@@ -1,81 +1,126 @@
 /*
- * "Login as User" banner. Colors and border come from the active theme (alert-danger, theme CSS variables).
+ * "Login as User" banner: "Acting as: <name>" and a "Return" button. It is always visible, at the top of the screen.
+ * Colors come from the active theme (alert-danger, theme CSS variables). Sizes use the core variables (var(--Npx)),
+ * so they follow the font size of the theme.
  *
  * The selectors start with "body > .login-as-user-banner.alert" on purpose: the core rule "body > .alert" (for
  * EspoCRM notifications) sets max-width, padding, border-radius and a shadow, and these selectors must win over it.
  *
- * Phones (up to 767px, the EspoCRM mobile breakpoint): a thin strip at the top of the page, in the normal page flow.
- * It moves the page down instead of covering it, so it does not hide buttons, menus or the bottom bar of other
- * extensions (for example MC PWA). It scrolls away with the page; "Return to My Account" stays in the user menu.
- * The text wraps and is never cut: the name of the user is the main information.
+ * The z-index (1039) is below the EspoCRM dialogs (backdrop 1040), so a dialog and its buttons always cover the banner.
  *
- * Wider screens: a small box in the bottom start corner, next to the side navbar when the theme has one. Its z-index
- * is below the EspoCRM dialogs (backdrop 1040), so a dialog and its buttons always cover the banner.
- *
- * Sizes use the core variables (var(--Npx)), so they follow the font size of the theme.
+ * Layouts:
+ * - Phones (up to 767px, the EspoCRM mobile breakpoint; the MC PWA bottom bar uses the same one): a strip of fixed
+ *   height at the top. The page and the core bars that stick to the top move down by the same height.
+ * - Wider screens with the side navbar (default): a small box in the top bar, next to the navbar, far from the search.
+ *   Its width is limited, so it does not reach the search field and the icons on the right.
+ * - Wider screens with the top navbar: the top bar holds the tabs, so the box stays in the bottom start corner.
  */
 
-body > .login-as-user-banner.alert {
-    display: flex;
-    align-items: center;
-    gap: var(--10px);
-    margin: 0;
-    min-height: 0;
-    height: auto;
-    font-size: var(--font-size-small);
+body.login-as-user-active {
+    --login-as-user-banner-height: var(--34px);
 }
 
-body > .login-as-user-banner.alert > .btn {
+body > .login-as-user-banner.alert {
+    position: fixed;
+    z-index: 1039;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--8px);
+    box-sizing: border-box;
+    margin: 0;
+    min-height: 0;
+    height: var(--login-as-user-banner-height, var(--34px));
+    padding: 0 var(--4px);
+    padding-inline-start: var(--10px);
+    font-size: var(--font-size-small);
+    line-height: 1.2;
+    box-shadow: var(--dropdown-box-shadow);
+}
+
+body > .login-as-user-banner.alert > .login-as-user-banner-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The button follows the banner colors instead of the default white button. */
+body > .login-as-user-banner.alert > .login-as-user-banner-button {
     flex: 0 0 auto;
     white-space: nowrap;
+    color: inherit;
+    background-color: transparent;
+    border: var(--1px) solid currentColor;
+    border-radius: var(--border-radius);
+    align-self: center;
+    height: auto;
+    min-height: 0;
+    padding: 0 var(--8px);
+    font-size: inherit;
+    font-weight: 600;
+    line-height: var(--20px);
+    box-shadow: none;
+}
+
+body > .login-as-user-banner.alert > .login-as-user-banner-button:hover,
+body > .login-as-user-banner.alert > .login-as-user-banner-button:focus-visible {
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+body > .login-as-user-banner.alert > .login-as-user-banner-button:disabled {
+    opacity: 0.6;
 }
 
 @media screen and (max-width: 767px) {
     body > .login-as-user-banner.alert {
-        position: relative;
-        flex-wrap: wrap;
+        top: 0;
+        left: 0;
+        right: 0;
         width: 100%;
         max-width: none;
-        padding: var(--4px) var(--8px);
-        border-width: 0 0 1px 0;
+        border-width: 0 0 var(--1px) 0;
         border-radius: 0;
-        box-shadow: none;
     }
 
-    body > .login-as-user-banner.alert > .login-as-user-banner-text {
-        flex: 1 1 10em;
-        min-width: 0;
-        overflow-wrap: anywhere;
+    /* Keep space for the banner. On phones the navbar is in the normal page flow. */
+    html body.login-as-user-active {
+        padding-top: var(--login-as-user-banner-height);
     }
 
-    body > .login-as-user-banner.alert > .btn {
-        margin-inline-start: auto;
+    /*
+     * Core bars that stick to the top of the screen (list header, record buttons) go below the banner.
+     * "[data-navbar]" makes these selectors stronger than the core "body[data-navbar="side"].minimized ..." rules.
+     */
+    html body.login-as-user-active[data-navbar] .list-sticky-bar,
+    html body.login-as-user-active[data-navbar] .stick-sub {
+        top: var(--login-as-user-banner-height);
     }
 }
 
 @media screen and (min-width: 768px) {
     body > .login-as-user-banner.alert {
-        position: fixed;
-        inset-inline-start: var(--12px);
+        top: 0;
+        inset-inline-start: calc(var(--navbar-width) + var(--16px));
+        max-width: calc(100vw - var(--navbar-width) - var(--16px) - var(--500px));
+        height: var(--top-bar-height);
+        border-top-width: 0;
+        border-radius: 0 0 var(--border-radius) var(--border-radius);
+    }
+
+    body.minimized > .login-as-user-banner.alert {
+        inset-inline-start: calc(var(--navbar-minimized-width) + var(--16px));
+        max-width: calc(100vw - var(--navbar-minimized-width) - var(--16px) - var(--500px));
+    }
+
+    body[data-navbar="top"] > .login-as-user-banner.alert {
+        top: auto;
         bottom: calc(var(--12px) + env(safe-area-inset-bottom, 0px));
-        z-index: 1039;
+        inset-inline-start: var(--12px);
         max-width: calc(100vw - 2 * var(--12px));
-        padding: var(--6px);
-        padding-inline-start: var(--14px);
+        height: var(--34px);
+        border-top-width: var(--1px);
         border-radius: var(--border-radius);
-        box-shadow: var(--dropdown-box-shadow);
-    }
-}
-
-/* Side navbar themes: keep the banner off the navbar, its tabs and its dropdowns. */
-@media screen and (min-width: 768px) {
-    body[data-navbar="side"] > .login-as-user-banner.alert {
-        inset-inline-start: calc(var(--navbar-width) + var(--12px));
-        max-width: calc(100vw - var(--navbar-width) - 2 * var(--12px));
-    }
-
-    body[data-navbar="side"].minimized > .login-as-user-banner.alert {
-        inset-inline-start: calc(var(--navbar-minimized-width) + var(--12px));
-        max-width: calc(100vw - var(--navbar-minimized-width) - 2 * var(--12px));
     }
 }

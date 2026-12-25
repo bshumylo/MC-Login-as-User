@@ -36,6 +36,7 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
 
         removeBanner() {
             document.querySelectorAll('.login-as-user-banner').forEach(element => element.remove());
+            document.body.classList.remove('login-as-user-active');
         }
 
         renderBanner() {
@@ -53,19 +54,27 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             banner.className = 'login-as-user-banner alert alert-danger';
             banner.setAttribute('role', 'status');
 
-            const text = document.createElement('span');
-
-            text.className = 'login-as-user-banner-text';
             const name = this.getUser().get('name') || this.getUser().get('userName') || '';
 
-            // A function, so that "$" characters in the name are not read as replacement patterns.
-            text.textContent = this.translate('actingAs', 'labels').replace('{name}', () => name);
+            const text = document.createElement('span');
+            const nameElement = document.createElement('strong');
 
+            text.className = 'login-as-user-banner-text';
+            nameElement.className = 'login-as-user-banner-name';
+            nameElement.textContent = name;
+            text.append(this.translate('loginAsUserActingAs', 'labels') + ' ', nameElement);
+            // The name can be cut on a narrow screen. The tooltip shows it in full on a computer.
+            text.title = name;
+
+            const returnLabel = this.translate('Return to My Account', 'labels');
             const button = document.createElement('button');
 
             button.type = 'button';
-            button.className = 'btn btn-default btn-xs';
-            button.textContent = this.translate('Return to My Account', 'labels');
+            button.className = 'btn btn-xs login-as-user-banner-button';
+            button.textContent = this.translate('loginAsUserReturn', 'labels');
+            // The short label is on the button. Screen readers and the tooltip get the full one.
+            button.title = returnLabel;
+            button.setAttribute('aria-label', returnLabel);
 
             button.addEventListener('click', () => {
                 button.disabled = true;
@@ -76,8 +85,9 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             });
 
             banner.append(text, button);
-            // First in the page: on a phone the banner is a strip above the navbar.
             document.body.prepend(banner);
+            // The CSS uses this class to keep space for the banner on a phone.
+            document.body.classList.add('login-as-user-active');
         }
     };
 });

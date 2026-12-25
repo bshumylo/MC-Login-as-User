@@ -11,7 +11,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 ## What it does
 
 - **One click.** Open the record of a user and choose **Login as User** in the actions menu. You see EspoCRM exactly as that user sees it.
-- **Easy to return.** While you act as another user, an *Acting as …* banner with a **Return to My Account** button stays on screen: in the bottom corner on a computer (next to the side navbar, if the theme has one), as a thin strip at the top of the page on a phone. The **Log Out** item in the user menu also becomes **Return to My Account**.
+- **Easy to return.** While you act as another user, a compact *Acting as: name* banner with a **Return** button is always visible at the top of the screen: a strip on a phone, a small box in the top bar on a computer (with a top navbar theme: in the bottom corner). The **Log Out** item in the user menu also becomes **Return to My Account**.
 - **Good for ACL checks.** Test roles, teams and field access without asking for a password.
 - **Clear records.** What you do is saved as that user (created by, modified by, stream). Action History records keep the link to your own login.
 - **A trace in the log.** The start and the manual end of every session (who, as whom, IP address) are written to the EspoCRM log.
@@ -35,7 +35,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 2. Install the new ZIP over the old one (**Administration → Extensions → Upload → Install**).
 3. Version notes:
    - From versions before 1.0: the old `login-as-user-id` cookie is removed automatically and is no longer used.
-   - **1.0.5**: on phones the banner is a strip at the top of the page and no longer covers buttons, dialogs or the MC PWA bottom bar. After the install, reload the page once. From 1.0.5, EspoCRM shows new versions of Login as User in the administrator notifications (checked once a day).
+   - **1.0.5**: the banner is compact and always visible at the top. On phones it no longer covers buttons, dialogs or the MC PWA bottom bar. After the install, reload the page once. From 1.0.5, EspoCRM shows new versions of Login as User in the administrator notifications (checked once a day).
    - **1.0.4**: fixes a blank page after *Return to My Account*. Installing 1.0.4 clears the browser cache. If the page is still blank, clear the site data in the browser once.
    - **1.0.3**: the EspoCRM setting `authAnotherUserDisabled` now also turns off Login as User. See Security.
    - **1.0.2**: only active regular users can be chosen now. See Security.
