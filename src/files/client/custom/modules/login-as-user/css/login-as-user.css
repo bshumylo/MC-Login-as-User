@@ -12,8 +12,8 @@
  * - Phones (up to 767px, the EspoCRM mobile breakpoint; the MC PWA bottom bar uses the same one): a strip of fixed
  *   height at the top. The page and the core bars that stick to the top move down by the same height.
  * - Wider screens with the side navbar (default): a small box in the top bar, next to the navbar, far from the search.
- *   Its width is limited, so it does not reach the search field and the icons on the right. Below 1100px the
- *   "Acting as:" label is hidden to keep room for the name. While a tab menu of the navbar is open, the box is hidden,
+ *   Its width is limited, so it does not reach the search field and the icons on the right. Below 1100px this box
+ *   hides the "Acting as:" label to keep room for the name. While a tab menu of the navbar is open, the box is hidden,
  *   because these menus open at the top of the screen next to the navbar.
  * - Wider screens with the top navbar, and narrow wider screens (below 1100px) with the expanded side navbar: there
  *   is no room in the top bar, so the box stays in the bottom start corner.
@@ -142,7 +142,8 @@ body > .login-as-user-banner.alert > .login-as-user-banner-button:disabled {
 }
 
 @media screen and (min-width: 768px) and (max-width: 1099px) {
-    body > .login-as-user-banner.alert .login-as-user-banner-label {
+    /* Only the small box in the top bar is short of room. */
+    body[data-navbar="side"].minimized > .login-as-user-banner.alert .login-as-user-banner-label {
         display: none;
     }
 
