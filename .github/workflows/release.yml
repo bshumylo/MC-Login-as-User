@@ -25,13 +25,18 @@ name: Release
 #
 # Update notifications in EspoCRM (only when the version file has
 # "checkVersionUrl"):
-#   - .github/scripts/check-version-url.sh puts the URL into the ZIP manifest
-#     (ext-template does not copy it) and checks that it is
-#     https://<owner>.github.io/<repository>/;
-#   - after a new release, the job "pages" publishes release/latest/index.html
-#     with {"version": "<version>"} to GitHub Pages (Settings -> Pages ->
+#   - .github/scripts/check-version-url.sh checks that the URL is
+#     https://<owner>.github.io/<repository>/ and puts it into the ZIP manifest
+#     (ext-template does not copy it);
+#   - on main, the job "pages" publishes release/latest/index.html with
+#     {"version": "<version>"} to GitHub Pages (Settings -> Pages ->
 #     Source: GitHub Actions), then reads it back the way EspoCRM does:
-#     HTTP 200, no redirect, the new version.
+#     HTTP 200, no redirect, the version. It also runs when the release
+#     already exists, so "Run workflow" on main publishes the page again
+#     after a failed deploy;
+#   - a run from a pushed tag creates the release but does not publish the
+#     page: the github-pages environment allows only main. Run the workflow
+#     on main after it.
 
 on:
   push:
@@ -54,9 +59,8 @@ jobs:
     permissions:
       contents: write
     outputs:
-      created: ${{ steps.exists.outputs.exists == 'false' }}
       version: ${{ steps.version.outputs.version }}
-      check_url: ${{ steps.build.outputs.check_url }}
+      check_url: ${{ steps.version.outputs.check_url }}
       name: ${{ steps.version.outputs.name }}
     # GH_TOKEN can write to the repository. It is set only on the steps that
     # call `gh`, so third-party build code (npm ci, node build) cannot read it.
@@ -96,6 +100,8 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
           echo "version_file=$version_file" >> "$GITHUB_OUTPUT"
           echo "name=$(jq -r .name "$version_file")" >> "$GITHUB_OUTPUT"
+          check_url=$(.github/scripts/check-version-url.sh "$version_file")
+          echo "check_url=$check_url" >> "$GITHUB_OUTPUT"
 
       - name: Skip if the release exists
         id: exists
@@ -146,11 +152,10 @@ jobs:
             done
             zip -rq "$zip_path" "${parts[@]}"
           fi
-          check_url=$(.github/scripts/check-version-url.sh "$zip_path" "$VERSION_FILE")
+          .github/scripts/check-version-url.sh "$VERSION_FILE" "$zip_path" > /dev/null
           unzip -l "$zip_path" | tail -n 1
           sha256sum "$zip_path" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "zip=$zip_path" >> "$GITHUB_OUTPUT"
-          echo "check_url=$check_url" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$zip_path" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Create the tag and the release
@@ -169,7 +174,7 @@ jobs:
             --generate-notes
 
       - name: Prepare the update page
-        if: steps.exists.outputs.exists == 'false' && steps.build.outputs.check_url != ''
+        if: steps.version.outputs.check_url != '' && github.ref == 'refs/heads/main'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -180,13 +185,13 @@ jobs:
           cat "$dir/index.html"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: steps.exists.outputs.exists == 'false' && steps.build.outputs.check_url != ''
+        if: steps.version.outputs.check_url != '' && github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/pages
 
   pages:
     needs: release
-    if: needs.release.outputs.created == 'true' && needs.release.outputs.check_url != ''
+    if: needs.release.outputs.check_url != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -214,7 +219,8 @@ jobs:
           url="${CHECK_URL}release/latest/?name=$(jq -rn --arg name "$NAME" '$name | @uri')"
           echo "GET $url"
           for attempt in $(seq 1 12); do
-            code=$(curl -sS -o body.json -w '%{http_code}' --max-redirs 0 "$url" || echo 000)
+            rm -f body.json
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-redirs 0 "$url" || true)
             found=$(jq -r '.version? // empty' body.json 2>/dev/null || true)
             echo "Attempt $attempt: HTTP $code, version \"$found\""
             if [ "$code" = "200" ] && [ "$found" = "$VERSION" ]; then

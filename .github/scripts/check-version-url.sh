@@ -6,8 +6,9 @@
 # <checkVersionUrl>release/latest/?name=<extension name> for {"version": "..."}
 # and shows a new version in the admin notifications.
 #
-# Usage: check-version-url.sh <zip> <version file>
+# Usage: check-version-url.sh <version file> [<zip>]
 #   <version file> is extension.json (ext-template) or manifest.json.
+#   Without <zip>, only the URL in the version file is checked.
 #
 # - The version file has no "checkVersionUrl": nothing to do, exit 0.
 # - The URL must be https://<owner>.github.io/<repository>/ of this repository
@@ -16,8 +17,8 @@
 # - Prints the URL on stdout. Messages go to stderr.
 set -euo pipefail
 
-zip_path="${1:?zip path is required}"
-version_file="${2:?version file is required}"
+version_file="${1:?version file is required}"
+zip_path="${2:-}"
 
 url=$(jq -r '.checkVersionUrl // empty' "$version_file")
 if [ -z "$url" ]; then
@@ -25,12 +26,19 @@ if [ -z "$url" ]; then
   exit 0
 fi
 
-owner="${GITHUB_REPOSITORY%%/*}"
-repo="${GITHUB_REPOSITORY#*/}"
+full_name="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required (owner/repository)}"
+owner="${full_name%%/*}"
+repo="${full_name#*/}"
 expected="https://${owner,,}.github.io/${repo}/"
 if [ "$url" != "$expected" ]; then
   echo "::error::checkVersionUrl in $version_file is \"$url\". It must be \"$expected\"." >&2
   exit 1
+fi
+
+if [ -z "$zip_path" ]; then
+  echo "checkVersionUrl = $url" >&2
+  echo "$url"
+  exit 0
 fi
 
 manifest_url=$(unzip -p "$zip_path" manifest.json | jq -r '.checkVersionUrl // empty')
@@ -40,6 +48,7 @@ if [ "$manifest_url" != "$url" ]; then
   zip_abs=$(realpath "$zip_path")
   (cd "$tmp" && zip -q "$zip_abs" manifest.json)
   rm -rf "$tmp"
+  unzip -tq "$zip_path" >&2
 fi
 
 manifest_url=$(unzip -p "$zip_path" manifest.json | jq -r '.checkVersionUrl // empty')

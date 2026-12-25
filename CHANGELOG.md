@@ -16,7 +16,7 @@
 - The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size.
 
 ### Build
-- The release workflow puts `checkVersionUrl` from `extension.json` into the ZIP manifest (the template does not copy it) and checks that it is the GitHub Pages address of this repository. After a new release it publishes `release/latest/index.html` with `{"version": "<version>"}` to GitHub Pages and reads it back the way EspoCRM does. The CI package build makes the same check. A ZIP built locally with `node build --extension` has no `checkVersionUrl`; install the release ZIP.
+- The release workflow puts `checkVersionUrl` from `extension.json` into the ZIP manifest (the template does not copy it) and checks that it is the GitHub Pages address of this repository. On `main` it publishes `release/latest/index.html` with `{"version": "<version>"}` to GitHub Pages and reads it back the way EspoCRM does. If the deploy fails, *Actions → Release → Run workflow* on `main` publishes the page again. The CI package build makes the same check. A ZIP built locally with `node build --extension` has no `checkVersionUrl`; install the release ZIP.
 
 ## 1.0.4
 
