@@ -56,10 +56,10 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             const text = document.createElement('span');
 
             text.className = 'login-as-user-banner-text';
-            text.textContent = this.translate('actingAs', 'labels')
-                .replace('{name}', this.getUser().get('name') || this.getUser().get('userName') || '');
-            // On a phone the text can be cut to one line. The tooltip shows all of it.
-            text.title = text.textContent;
+            const name = this.getUser().get('name') || this.getUser().get('userName') || '';
+
+            // A function, so that "$" characters in the name are not read as replacement patterns.
+            text.textContent = this.translate('actingAs', 'labels').replace('{name}', () => name);
 
             const button = document.createElement('button');
 
