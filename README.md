@@ -11,7 +11,7 @@ Version **1.0.5** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 ## What it does
 
 - **One click.** Open the record of a user and choose **Login as User** in the actions menu. You see EspoCRM exactly as that user sees it.
-- **Easy to return.** While you act as another user, an *Acting as …* banner with a **Return** button is always visible at the top of the screen (with a top navbar theme: in the bottom corner). The **Log Out** item in the user menu also becomes **Return to My Account**.
+- **Easy to return.** While you act as another user, an *Acting as …* banner with a **Return** button is always visible at the top of the screen (with a top navbar theme, or on a narrow computer screen with the expanded side navbar: in the bottom corner). The **Log Out** item in the user menu also becomes **Return to My Account**.
 - **Good for ACL checks.** Test roles, teams and field access without asking for a password.
 - **Clear records.** What you do is saved as that user (created by, modified by, stream). Action History records keep the link to your own login.
 - **A trace in the log.** The start and the manual end of every session (who, as whom, IP address) are written to the EspoCRM log.

@@ -103,6 +103,11 @@ body > .login-as-user-banner.alert > .btn {
         padding-bottom: var(--2px);
     }
 
+    /* The box in the top bar is a little lower than on phones, so the button is too. */
+    body > .login-as-user-banner.alert > .btn {
+        line-height: var(--18px);
+    }
+
     body.minimized > .login-as-user-banner.alert {
         inset-inline-start: calc(var(--navbar-minimized-width) + var(--16px));
         max-width: calc(100vw - var(--navbar-minimized-width) - var(--16px) - var(--500px));
