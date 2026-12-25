@@ -35,7 +35,7 @@ body.login-as-user-active {
 
 /*
  * The core bars that stick to the top in the main view (list header, record buttons, kanban header). Their content
- * moves down by the shift, their background stays, so nothing shows between the box and the bar.
+ * moves down by the shift, so the box does not cover their buttons.
  */
 body.login-as-user-active #main .list-sticky-bar,
 body.login-as-user-active #main .stick-sub.button-container {
@@ -128,6 +128,11 @@ body > .login-as-user-banner.alert > .btn {
         );
     }
 
+    /* The core email folders stick just below the list header, which is now taller by the shift. */
+    body.login-as-user-active[data-navbar="side"] #main .folders-container.sticked {
+        top: calc(var(--top-bar-height) + var(--46px) + var(--login-as-user-sticky-shift));
+    }
+
     /* The tab menus of the side navbar open at the top of the screen, where the box is. */
     body[data-navbar="side"]:has(#navbar ul.tabs li.dropdown.open) > .login-as-user-banner.alert {
         visibility: hidden;
@@ -138,9 +143,6 @@ body > .login-as-user-banner.alert > .btn {
         bottom: calc(var(--12px) + env(safe-area-inset-bottom, 0px));
         inset-inline-start: var(--12px);
         max-width: calc(100vw - 2 * var(--12px));
-        height: var(--login-as-user-banner-height);
-        padding-top: var(--4px);
-        padding-bottom: var(--4px);
     }
 }
 
@@ -158,8 +160,5 @@ body > .login-as-user-banner.alert > .btn {
         bottom: calc(var(--12px) + env(safe-area-inset-bottom, 0px));
         inset-inline-start: calc(var(--navbar-width) + var(--12px));
         max-width: calc(100vw - var(--navbar-width) - 2 * var(--12px));
-        height: var(--login-as-user-banner-height);
-        padding-top: var(--4px);
-        padding-bottom: var(--4px);
     }
 }
