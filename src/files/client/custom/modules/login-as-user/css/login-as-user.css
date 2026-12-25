@@ -11,9 +11,10 @@
  * Layouts:
  * - Phones (up to 767px, the EspoCRM mobile breakpoint; the MC PWA bottom bar uses the same one): the box at the top.
  *   The page, the core bars that stick to the top and the full-screen panels move down by the space it takes.
- * - Wider screens with the side navbar (default): the box at the top, next to the navbar, far from the search. Its
- *   width is limited, so it does not reach the search field and the icons on the right. While a tab menu of the navbar
- *   is open, the box is hidden, because these menus open at the top of the screen next to the navbar.
+ * - Wider screens with the side navbar (default): the box at the top, with the same gap from the edge as on phones,
+ *   next to the navbar, far from the search. Its width is limited, so it does not reach the search field and the icons
+ *   on the right. While a tab menu of the navbar is open, the box is hidden, because these menus open at the top of the
+ *   screen next to the navbar.
  * - Wider screens with the top navbar, and screens from 768px to 1099px with the expanded side navbar: there is no
  *   room at the top, so the box stays in the bottom start corner, as in the earlier versions.
  */
@@ -25,6 +26,24 @@ body.login-as-user-active {
      */
     --login-as-user-banner-height: calc(var(--input-height-small) + 2 * var(--4px) + 2 * var(--1px));
     --login-as-user-banner-gap: var(--6px);
+    /*
+     * How far the content of the core bars that stick to the top must move down to clear the box. It is set only where
+     * the box is at the top of a wider screen. There these bars start below the core top bar (--top-bar-height).
+     */
+    --login-as-user-sticky-shift: 0px;
+}
+
+/*
+ * The core bars that stick to the top in the main view (list header, record buttons, kanban header). Their content
+ * moves down by the shift, their background stays, so nothing shows between the box and the bar.
+ */
+body.login-as-user-active #main .list-sticky-bar,
+body.login-as-user-active #main .stick-sub.button-container {
+    padding-top: calc(var(--padding-small-vertical) + var(--login-as-user-sticky-shift));
+}
+
+body.login-as-user-active #main .kanban-head-container.sticked {
+    padding-top: var(--login-as-user-sticky-shift);
 }
 
 body > .login-as-user-banner.alert {
@@ -92,17 +111,21 @@ body > .login-as-user-banner.alert > .btn {
 
 @media screen and (min-width: 768px) {
     body > .login-as-user-banner.alert {
-        top: 0;
+        /* The same box and gap from the edge as on phones. */
+        top: var(--login-as-user-banner-gap);
         inset-inline-start: calc(var(--navbar-width) + var(--16px));
         max-width: calc(100vw - var(--navbar-width) - var(--16px) - var(--500px));
-        height: calc(var(--input-height-small) + 2 * var(--1px) + 2 * var(--1px));
-        padding-top: var(--1px);
-        padding-bottom: var(--1px);
     }
 
     body.minimized > .login-as-user-banner.alert {
         inset-inline-start: calc(var(--navbar-minimized-width) + var(--16px));
         max-width: calc(100vw - var(--navbar-minimized-width) - var(--16px) - var(--500px));
+    }
+
+    body.login-as-user-active[data-navbar="side"].minimized {
+        --login-as-user-sticky-shift: calc(
+            var(--login-as-user-banner-height) + 2 * var(--login-as-user-banner-gap) - var(--top-bar-height)
+        );
     }
 
     /* The tab menus of the side navbar open at the top of the screen, where the box is. */
@@ -118,6 +141,14 @@ body > .login-as-user-banner.alert > .btn {
         height: var(--login-as-user-banner-height);
         padding-top: var(--4px);
         padding-bottom: var(--4px);
+    }
+}
+
+@media screen and (min-width: 1100px) {
+    body.login-as-user-active[data-navbar="side"] {
+        --login-as-user-sticky-shift: calc(
+            var(--login-as-user-banner-height) + 2 * var(--login-as-user-banner-gap) - var(--top-bar-height)
+        );
     }
 }
 
