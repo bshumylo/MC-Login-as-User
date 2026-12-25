@@ -2,7 +2,7 @@
     "labels": {
         "Login as User": "Přihlásit se jako uživatel",
         "Return to My Account": "Zpět do mého účtu",
-        "loginAsUserActingAs": "Jednáte jako:",
+        "actingAs": "Jednáte jako {name}",
         "loginAsUserReturn": "Zpět"
     }
 }

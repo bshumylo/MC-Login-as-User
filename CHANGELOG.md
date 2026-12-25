@@ -6,18 +6,16 @@
 - Update notifications: EspoCRM now shows a new version of Login as User in the administrator notifications, as for official extensions. The manifest has `checkVersionUrl`. EspoCRM checks it once a day (the scheduled job "Check for New Versions of Installed Extensions"), so a new release appears within about two days. It works only after 1.0.5 is installed, and only when *Administration → Notifications → Show notification when new versions of extensions are available* is on (the default) and cron runs.
 
 ### Changed
-- The *Acting as* banner is now compact and always visible at the top of the screen, on every screen size:
-  - Phones (up to 767px, where the MC PWA bottom bar shows): a strip of fixed height across the top. The page and the core bars that stick to the top (list header, record buttons) move down by its height, so it covers nothing.
-  - Wider screens with the side navbar: a small box in the top bar, next to the navbar and away from the search field.
-  - Wider screens with the top navbar: the top bar holds the tabs, so the box stays in the bottom start corner.
-- New short texts, the same on all screens: *Acting as:* **name** and a **Return** button. A long name is cut with "…" (the full name shows on hover on a computer). The button keeps the full *Return to My Account* text as its tooltip and for screen readers. The button follows the banner colors.
-- The label `actingAs` is replaced by `loginAsUserActingAs` and `loginAsUserReturn` (English, Ukrainian, Czech).
+- The *Acting as …* banner keeps its look (theme colors, small box with a shadow, default button) and is now always visible at the top of the screen wherever there is room:
+  - Phones (up to 767px, where the MC PWA bottom bar shows): the box at the top. The page, the core bars that stick to the top (list header, record buttons) and the full-screen Notifications, Global Search and Last Viewed panels move down by the space it takes, so it covers nothing.
+  - Wider screens with the side navbar: the box at the top, next to the navbar and away from the search field. While a tab menu of the navbar is open, the box is hidden, so it does not cover the menu.
+  - Wider screens with the top navbar, and screens from 768px to 1099px with the expanded side navbar: there is no room at the top, so the box stays in the bottom start corner, as before.
+- The banner is more compact: one line, a long name is cut with "…" (the full text shows on hover on a computer), a core small button (`btn-sm`, so its size, corners and font come from the theme) with the short label *Return*. The button keeps the full *Return to My Account* text as its tooltip and for screen readers. New label `loginAsUserReturn` (English, Ukrainian, Czech).
 - The banner styles moved from inline styles in JavaScript to the CSS file `client/custom/modules/login-as-user/css/login-as-user.css`, added through the official `app.client.cssList` metadata. Uninstalling removes it. Sizes use the core size variables, so they follow the theme font size; positions follow the reading direction (right-to-left languages).
 
 ### Fixed
 - On phones the banner covered buttons at the bottom of the page and the bottom bar of other extensions, for example MC PWA.
 - The banner covered dialogs: EspoCRM dialogs and their buttons now show above it.
-- The core style for notifications (`body > .alert`) no longer limits the banner width.
 - A user name with `$` characters is shown correctly in the banner.
 
 ### Build
