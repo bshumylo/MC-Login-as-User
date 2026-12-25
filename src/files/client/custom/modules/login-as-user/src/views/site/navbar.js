@@ -36,6 +36,7 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
 
         removeBanner() {
             document.querySelectorAll('.login-as-user-banner').forEach(element => element.remove());
+            document.body.classList.remove('login-as-user-active');
         }
 
         renderBanner() {
@@ -49,37 +50,28 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
 
             const banner = document.createElement('div');
 
-            // Colors, border and shadow come from the active theme (alert-danger, theme CSS variables).
+            // Layout and position: client/custom/modules/login-as-user/css/login-as-user.css.
             banner.className = 'login-as-user-banner alert alert-danger';
             banner.setAttribute('role', 'status');
 
-            Object.assign(banner.style, {
-                position: 'fixed',
-                left: '12px',
-                bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
-                zIndex: '1100',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                margin: '0',
-                padding: '6px 6px 6px 14px',
-                minHeight: '0',
-                maxWidth: 'calc(100vw - 24px)',
-                borderRadius: 'var(--border-radius)',
-                fontSize: 'var(--font-size-small)',
-                boxShadow: 'var(--dropdown-box-shadow)',
-            });
-
+            const name = this.getUser().get('name') || this.getUser().get('userName') || '';
             const text = document.createElement('span');
 
-            text.textContent = this.translate('actingAs', 'labels')
-                .replace('{name}', this.getUser().get('name') || this.getUser().get('userName') || '');
+            text.className = 'login-as-user-banner-text';
+            // A function, so that "$" characters in the name are not read as replacement patterns.
+            text.textContent = this.translate('actingAs', 'labels').replace('{name}', () => name);
+            // A long name can be cut to one line. The tooltip shows the full text on a computer.
+            text.title = text.textContent;
 
+            const returnLabel = this.translate('Return to My Account', 'labels');
             const button = document.createElement('button');
 
             button.type = 'button';
-            button.className = 'btn btn-default btn-xs';
-            button.textContent = this.translate('Return to My Account', 'labels');
+            button.className = 'btn btn-default btn-sm';
+            button.textContent = this.translate('loginAsUserReturn', 'labels');
+            // The short label is on the button. Screen readers and the tooltip get the full one.
+            button.title = returnLabel;
+            button.setAttribute('aria-label', returnLabel);
 
             button.addEventListener('click', () => {
                 button.disabled = true;
@@ -90,7 +82,9 @@ define(['views/site/navbar', 'login-as-user:helpers/impersonation'], (Dep, imper
             });
 
             banner.append(text, button);
-            document.body.append(banner);
+            document.body.prepend(banner);
+            // The CSS uses this class to keep space for the banner on a phone.
+            document.body.classList.add('login-as-user-active');
         }
     };
 });
